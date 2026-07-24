@@ -1,0 +1,60 @@
+version: 1
+last_updated: 2026-07-22
+description: 关系类型词表
+
+types:
+  - name: equity_control
+    description: 股权控制（持股关系，含直接持股与间接持股）
+    params_schema:
+      stake_pct: number
+      shares_held: integer
+      stake_type: string  # direct / indirect
+
+  - name: employment
+    description: 任职关系（董监高在公司的任职）
+    params_schema:
+      position: string
+      is_actual_controller: boolean
+      compensation: number
+      shareholding_pct: number
+
+  - name: related_party_transaction
+    description: 关联交易
+    params_schema:
+      transaction_type: string  # purchase / sale / lease / loan / guarantee_back_to_back
+      amount: number
+      currency: string
+      pricing_basis: string  # market / cost / agreement
+
+  - name: guarantee
+    description: 担保
+    params_schema:
+      amount: number
+      currency: string
+      guarantee_type: string  # general / joint / mortgage / pledge
+      period_start: date
+      period_end: date
+
+  - name: litigation
+    description: 诉讼仲裁
+    params_schema:
+      case_no: string
+      role: string  # plaintiff / defendant
+      amount_in_dispute: number
+      stage: string  # first_instance / second_instance / enforcement / closed
+      verdict: string
+
+  - name: supply
+    description: 供应链关系（客户/供应商）
+    params_schema:
+      direction: string  # customer / supplier
+      annual_amount: number
+
+  - name: business_relation
+    description: 其他业务关系（合作、共同投资、技术许可等兜底类别）
+    params_schema: {}
+
+  - name: identity
+    description: 实体疑似同一（仅由 identity_edge_create 工具使用）
+    params_schema:
+      match_basis: string

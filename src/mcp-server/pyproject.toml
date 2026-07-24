@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "investigation-graph-fundamental"
+version = "0.1.0"
+description = "基本面研究图谱 MCP Server — fork 自 intelligence-graph 并扩展"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.0.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+]
+
+[project.scripts]
+fundamental-research-mcp = "investigation_graph.server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["investigation_graph*"]
+
+[tool.setuptools.package-data]
+investigation_graph = ["vocabularies/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

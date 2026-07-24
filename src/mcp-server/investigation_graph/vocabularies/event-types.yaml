@@ -1,0 +1,61 @@
+version: 1
+last_updated: 2026-07-22
+description: 事件类型词表
+
+types:
+  - name: announcement
+    description: 公司公告（含年报披露、临时公告）
+    params_schema:
+      announcement_type: string  # annual_report / interim_report / quarterly_report / temp
+      announcement_id: string
+      title: string
+
+  - name: regulatory_query
+    description: 监管问询函（交易所/证监会）
+    params_schema:
+      regulator: string
+      query_no: string
+      key_topics: list
+
+  - name: earnings
+    description: 业绩披露事件（业绩预告、快报、正式财报）
+    params_schema:
+      report_period: string
+      earnings_type: string  # preannounce / quick_report / formal
+
+  - name: m_and_a
+    description: 并购重组
+    params_schema:
+      target_name: string
+      target_entity_id: string
+      transaction_amount: number
+      stake_pct: number
+      counterparty: string
+
+  - name: policy
+    description: 行业政策变化（影响公司基本面）
+    params_schema:
+      issuer: string
+      policy_no: string
+
+  - name: legal
+    description: 法律事件（诉讼、行政处罚、立案调查）
+    params_schema:
+      case_no: string
+      authority: string
+      stage: string
+
+  - name: management_change
+    description: 董监高变动（任免、辞职）
+    params_schema:
+      person_id: string
+      action: string  # appoint / resign / dismiss
+      position: string
+
+  - name: pledge_change
+    description: 股权质押变动
+    params_schema:
+      pledgor_id: string
+      pledgee: string
+      shares_pledged: integer
+      amount: number

@@ -1,0 +1,289 @@
+version: 2
+last_updated: 2026-07-23
+description: |
+  财务与审计字段词表(三层结构 v2)。
+
+  分层动机:词表既要保证字段名稳定可聚合,又要容纳调查中发现的新字段。
+  封闭枚举(原 v1)导致大量年报披露的 raw 字段被拒,信息降级为 gap.detail,
+  损失结构化。v2 改为 core(封闭) + extensions(前缀) + custom(开放)三层。
+
+  ## 三层结构
+
+  - **core**:核心字段,封闭枚举。所有标准化的财务/股本/审计科目。强约束
+  - **extensions**:前缀命名空间。前缀合规即接受,无需逐一声明。容纳同质异名字段
+    (如会计政策原文、分部数据、担保条款明细等)
+  - **derived_blocklist**:派生量黑名单。毛利率/ROE/TTM 等派生量硬拒
+    (派生是 T4 分析动作,不属于种子轮)
+
+  ## 校验规则(vocab.validate_metric)
+
+  1. metric 在 derived_blocklist → 拒绝
+  2. metric 在 core → 接受,layer="core",无附加动作
+  3. metric 匹配某个 extension 前缀 → 接受,layer="extension",无附加动作
+  4. metric 匹配 custom_ 前缀 → 接受,layer="custom",强制 confidence=low + params.needs_review=true
+  5. 都不匹配 → 拒绝(建议改用 custom_ 前缀)
+
+  ## custom 层的代价
+
+  custom_xxx 自动 confidence=low + needs_review=true。
+  主 agent 在 T2/T4 阶段扫描 needs_review=true 的 fact,决定是否晋升到 core。
+
+# =========================================================================
+# core:核心字段(封闭枚举)
+# =========================================================================
+core:
+  # --- 利润表原始科目(对齐财务数据库) ---
+  - name: revenue
+    description: 营业收入(累计)
+  - name: selling_expense
+    description: 销售费用
+  - name: administrative_expense
+    description: 管理费用
+  - name: financial_expense
+    description: 财务费用
+  - name: rd_expense
+    description: 研发费用
+  - name: operating_tax_surcharges
+    description: 税金及附加
+  - name: asset_impairment_loss
+    description: 资产减值损失
+  - name: operating_profit
+    description: 营业利润
+  - name: non_operating_income
+    description: 营业外收入
+  - name: non_operating_expense
+    description: 营业外支出
+  - name: net_profit
+    description: 净利润(归母+少数股东)
+  - name: net_profit_parent
+    description: 归属于母公司股东的净利润
+  - name: minority_interest_profit
+    description: 少数股东损益
+
+  # --- 资产负债表原始科目 ---
+  - name: total_assets
+    description: 资产总计(母公司口径,绝对值与公开数据有差异)
+  - name: total_current_assets
+    description: 流动资产合计
+  - name: accounts_receivable
+    description: 应收账款
+  - name: inventory
+    description: 存货
+  - name: goodwill
+    description: 商誉
+  - name: intangible_assets
+    description: 无形资产
+  - name: fixed_assets
+    description: 固定资产
+  - name: total_liabilities
+    description: 负债合计
+  - name: total_current_liabilities
+    description: 流动负债合计
+  - name: short_term_loan
+    description: 短期借款
+  - name: long_term_loan
+    description: 长期借款
+  - name: bonds_payable
+    description: 应付债券
+  - name: accounts_payable
+    description: 应付账款
+  - name: total_equity
+    description: 所有者权益合计(含少数股东)
+  - name: equity_parent
+    description: 归属于母公司股东的所有者权益(母公司口径)
+  - name: undistributed_profit
+    description: 未分配利润
+  - name: capital_reserve
+    description: 资本公积
+  - name: surplus_reserve
+    description: 盈余公积
+
+  # --- 现金流量表原始科目 ---
+  - name: operating_cash_flow
+    description: 经营活动产生的现金流量净额
+  - name: investing_cash_flow
+    description: 投资活动产生的现金流量净额
+  - name: financing_cash_flow
+    description: 筹资活动产生的现金流量净额
+  - name: cash_equivalents_end
+    description: 期末现金及现金等价物余额
+
+  # --- 股本结构(年报第六节"股份变动及股东情况") ---
+  - name: total_shares
+    description: 报告期末股份总数(股)
+  - name: restricted_shares
+    description: 报告期末限售股数(股)
+  - name: tradable_shares
+    description: 报告期末流通股数(股)
+  - name: registered_capital
+    description: 注册资本(元)
+
+  # --- 前十大股东 / 实控人(年报第六节) ---
+  - name: top10_shareholder_stake
+    description: 前十大股东合计持股比例(%)
+  - name: top10_shareholder_count
+    description: 前十大股东数量(用于校验)
+  - name: actual_controller_stake
+    description: 实际控制人合计持股比例(%)
+  - name: pledged_shares_total
+    description: 报告期末质押股份总数(股)
+  - name: pledged_shares_ratio
+    description: 质押股份占总股本比例(%)
+  - name: frozen_shares_total
+    description: 报告期末冻结股份总数(股)
+
+  # --- 分红(年报第五节"重要事项") ---
+  - name: dividend_per_share
+    description: 每股现金股利(元/股,税前)
+  - name: dividend_total
+    description: 现金分红总额(元)
+  - name: dividend_payout_ratio
+    description: 现金分红占归母净利润比例(%)
+
+  # --- 担保(年报第五节) ---
+  - name: guarantee_approved_limit
+    description: 报告期内审批的担保额度(元)
+  - name: guarantee_actual_occurrence
+    description: 报告期内实际发生担保金额(元)
+  - name: guarantee_balance
+    description: 报告期末担保余额(元)
+  - name: guarantee_to_net_assets_ratio
+    description: 担保余额占净资产比例(%)
+
+  # --- 诉讼仲裁(年报第五节 + BFS 调查) ---
+  - name: litigation_amount_in_dispute
+    description: 重大诉讼/仲裁涉案金额(元)
+  - name: litigation_count
+    description: 重大诉讼/仲裁案件数
+
+  # --- 研发投入(年报附注) ---
+  - name: rd_total_investment
+    description: 研发投入金额(元)
+  - name: rd_capitalized_amount
+    description: 研发投入资本化金额(元)
+  - name: rd_capitalization_ratio
+    description: 研发投入资本化比例(%)
+
+  # --- 商誉与减值(年报附注) ---
+  - name: goodwill_impairment_provision
+    description: 商誉减值准备余额(元)
+  - name: provision_bad_debt
+    description: 坏账准备余额(元)
+
+  # --- 附注明细(已在 v1 内,保留) ---
+  - name: ar_aging
+    description: 应收账款账龄构成(params.items 数组)
+  - name: inventory_composition
+    description: 存货构成明细(params.items)
+
+  # --- 审计与披露原文(每年一份 raw 观测,不跨年派生) ---
+  - name: auditor_firm
+    description: 审计机构名称(params.text 存文本)
+  - name: auditor_opinion_type
+    description: 审计意见类型(unqualified/qualified/adverse/disclaimer/unqualified_with_emphasis)
+  - name: emphasis_matters
+    description: 强调事项段原文(params.text)
+  - name: kam_list
+    description: 关键审计事项清单(params.items 数组)
+
+  # --- 或有事项(年报附注) ---
+  - name: contingent_liability
+    description: 或有负债余额(元,如未决诉讼/未决仲裁/对外担保等)
+  - name: pending_litigation_amount
+    description: 未决诉讼/仲裁涉案金额(元)
+
+# =========================================================================
+# extensions:前缀命名空间(自动接受,无需逐一声明)
+# =========================================================================
+extensions:
+  - prefix: accounting_policy_
+    description: |
+      会计政策原文。后缀自命名(如 accounting_policy_revenue_recognition、
+      accounting_policy_fixed_asset_depreciation)。value=null,params.text 存原文摘要
+  - prefix: segment_
+    description: |
+      分部数据。后缀自命名(如 segment_revenue_pig_farming、segment_revenue_henan)。
+      params.segment 标注分部名
+  - prefix: kam_
+    description: |
+      单项 KAM 详情(如 kam_goodwill_impairment、kam_revenue_recognition)。
+      params.text 存 KAM 描述,params.procedures 存应对程序
+  - prefix: subsidiary_stake_
+    description: |
+      单个子公司持股明细(后缀为子公司 ref,如 subsidiary_stake_sub_001)。
+      params.subsidiary_ref / stake_pct / registered_capital
+  - prefix: guarantee_detail_
+    description: |
+      单笔担保明细(后缀自命名)。params.amount / guarantee_type / period_start / period_end
+  - prefix: litigation_detail_
+    description: |
+      单笔诉讼明细。params.case_no / role / amount_in_dispute / stage / verdict
+  - prefix: related_party_txn_
+    description: |
+      单笔关联交易明细。params.counterparty / txn_type / amount / pricing_basis
+  - prefix: contract_
+    description: |
+      重大合同明细。params.counterparty / contract_amount / contract_period
+
+# =========================================================================
+# derived_blocklist:派生量黑名单(硬拒)
+# =========================================================================
+# 这些量由 T4 分析层自行基于 raw fact 计算,不入库
+derived_blocklist:
+  # 盈利能力派生
+  - gross_margin
+  - net_margin
+  - operating_margin
+  - roe
+  - roa
+  - roic
+  - roe_dupont_net_margin
+  - roe_dupont_asset_turnover
+  - roe_dupont_equity_multiplier
+  # 周转率派生
+  - inventory_turnover
+  - receivables_turnover
+  - asset_turnover
+  # 资本结构派生
+  - debt_to_asset
+  - debt_to_equity
+  - interest_coverage
+  # 现金流派生
+  - net_cash_to_net_profit
+  - free_cash_flow
+  - ttm_revenue
+  - ttm_net_profit
+  # 同比/环比
+  - yoy_revenue
+  - yoy_net_profit
+  - qoq_revenue
+  # 集中度
+  - customer_concentration_hhi
+  - supplier_concentration_hhi
+  - top5_customer_ratio
+  - top5_supplier_ratio
+
+  # 派生量模式(用正则匹配)
+  - pattern: '^(gross|net|operating)_margin_\w+$'
+  - pattern: '^roe_\w+$'
+  - pattern: '^roa_\w+$'
+  - pattern: '^roic_\w+$'
+  - pattern: '^yoy_\w+$'
+  - pattern: '^qoq_\w+$'
+  - pattern: '^ttm_\w+$'
+  - pattern: '^cagr_\w+$'
+
+# =========================================================================
+# custom 命名空间(自动接受,强制 confidence=low + needs_review=true)
+# =========================================================================
+# 任何以 custom_ 开头的 metric 都自动接受,但工具层强制:
+#   confidence = "low"
+#   params.needs_review = true
+# 主 agent 在 T2/T4 阶段扫描 needs_review=true 的 fact,决定是否晋升到 core
+custom:
+  prefix: custom_
+  description: |
+    完全开放的扩展命名空间。agent 拿到词表未覆盖的字段时,优先:
+    1. 检查是否有合适的 extension 前缀(如 accounting_policy_*)
+    2. 若无,用 custom_<语义化名> 命名(如 custom_esop_share_count)
+    3. 强制低置信度,留待主 agent 评审

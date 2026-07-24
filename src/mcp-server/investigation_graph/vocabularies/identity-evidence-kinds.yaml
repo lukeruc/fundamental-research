@@ -1,0 +1,16 @@
+version: 1
+last_updated: 2026-07-22
+description: 实体归并证据信号词表（identity_evidence.signal_name 的高频取值，非强制枚举）
+
+types:
+  - name: usci_match
+    description: 统一社会信用代码完全匹配（强信号）
+
+  - name: name_location_match
+    description: 名称 + 注册地双重匹配
+
+  - name: multi_field_match
+    description: 多字段（名称、注册地、法人、注册资本）综合匹配
+
+  - name: manual
+    description: 人工判定（T3 归并裁判 agent 综合多维证据后的判定）

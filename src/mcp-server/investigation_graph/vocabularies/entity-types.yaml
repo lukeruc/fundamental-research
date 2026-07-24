@@ -1,0 +1,58 @@
+version: 1
+last_updated: 2026-07-22
+description: 实体类型词表
+
+types:
+  - name: company_listed
+    description: 上市公司
+    metadata_schema:
+      registered_address: string
+      legal_representative: string
+      registered_capital: number
+      established_date: date
+      listing_date: date
+      exchange: string
+      board: string
+      sw_l1: string
+      sw_l2: string
+
+  - name: company_private
+    description: 非上市公司（含子公司、关联方、未上市实控人主体）
+    metadata_schema:
+      registered_address: string
+      legal_representative: string
+      registered_capital: number
+      established_date: date
+
+  - name: person
+    description: 自然人（董监高、实控人、核心技术人员）
+    metadata_schema:
+      birth_year: integer
+      gender: string
+      nationality: string
+
+  - name: financial_institution
+    description: 金融机构(银行/券商/基金/资管/信托/保险)
+    metadata_schema:
+      registered_address: string
+      legal_representative: string
+      financial_license: string
+      established_date: date
+
+  - name: government_entity
+    description: 政府机关 / 国资委 / 监管机构
+    metadata_schema:
+      level: string
+      jurisdiction: string
+
+  - name: address
+    description: 地址实体（注册地、办公地、生产基地）
+
+  - name: product
+    description: 产品（自有产品或服务条目）
+
+  - name: project
+    description: 项目（如募投项目、在建工程）
+
+  - name: sector
+    description: 行业分类节点（申万 / 中信行业树中的某一级）

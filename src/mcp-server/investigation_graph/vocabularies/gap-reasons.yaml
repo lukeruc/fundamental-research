@@ -1,0 +1,39 @@
+version: 2
+last_updated: 2026-07-23
+description: |
+  缺口原因词表。与 schema gaps.reason CHECK 一一对应。
+  v2 新增 partial / vocab_missing / scope_limited 三个值。
+
+types:
+  - name: not_found
+    description: 应采集但找不到(如年报无此章节、公司无此披露)
+
+  - name: access_denied
+    description: 源拒绝访问(403、反爬触发、付费墙等)
+
+  - name: extract_failed
+    description: 内容存在但抽取失败(HTML 结构异常、LLM 无法解析)
+
+  - name: out_of_scope
+    description: 出本阶段范围(如 BFS 已达 depth_limit)
+
+  - name: unverified_identity
+    description: 实体身份未确认(无法判定两个疑似实体是否同一)
+
+  - name: round_limit
+    description: 本轮 BFS 已用尽预算(如单轮时长上限触发优雅停止)
+
+  # v2 新增
+  - name: partial
+    description: |
+      字段在原文部分披露但完整度不足(如"前五大客户合计比例"披露但单一客户未列;
+      或"质押比例"披露但具体股东未列)。区别于 not_found(完全没披露)与
+      extract_failed(原文有但解析失败)
+  - name: vocab_missing
+    description: |
+      原文披露了 raw 字段但 metrics.yaml 词表未覆盖。**优先用 custom_ 前缀入库**,
+      仅当字段不适合用 fact 表达(如结构化表格数据)时走本 reason
+  - name: scope_limited
+    description: |
+      字段属于本章节但本次抽取任务未覆盖(如多年审计章节抽取时,
+      某年份年报缺失对应章节)

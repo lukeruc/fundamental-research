@@ -1,0 +1,48 @@
+# Local Claude Code session state
+.claude/
+
+# Project-specific guidance (kept local)
+CLAUDE.md
+
+# Design docs (kept local)
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database files (case DBs, not for version control)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Editor temp files
+*~

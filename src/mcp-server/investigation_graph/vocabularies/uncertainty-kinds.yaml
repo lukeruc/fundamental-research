@@ -1,0 +1,28 @@
+version: 2
+last_updated: 2026-07-23
+description: |
+  不确定性类型词表。与 schema uncertainty.kind CHECK 一一对应。
+  v2 新增 vocab_fallback 一个值。
+
+types:
+  - name: conflicting
+    description: 多源信息互相矛盾(如年报营收 vs 财务数据库营收不一致)
+
+  - name: unverified
+    description: 单源未交叉验证(仅一处披露,无法核对)
+
+  - name: inferred
+    description: 由推理得出,非原文披露(如股权穿透的中间层)
+
+  - name: identity_suspect
+    description: 实体身份可疑,归并裁判完全无法做判定
+
+  - name: extract_low_confidence
+    description: 抽取置信度低(仍入库但标记,供 T4 分析时谨慎引用)
+
+  # v2 新增
+  - name: vocab_fallback
+    description: |
+      字段走 custom_ 扩展命名空间入库(因 metrics core/extensions 未覆盖)。
+      与 fact.params.needs_review=True 配对使用,主 agent 在 T2/T4 阶段
+      扫描此类 uncertainty 决定是否把 custom_ metric 晋升到 core
