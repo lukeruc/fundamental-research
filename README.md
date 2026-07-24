@@ -121,3 +121,7 @@ conda run -n invest python src/tools/year_report_splitter.py \
 - `docs/data-model.md`:数据模型 schema、字段约定、词表、种子轮数据契约、工作界面原则
 - `docs/implementation.md`:工作流详述、agent 与脚本契约、4 个分析角度的 schema、错误处理、性能预算
 - `docs/test-issues.md`:三轮测试中发现的问题与修复状态(问题 1-8,v0.5 已解决)
+
+## License
+
+[MIT](./LICENSE) © 2026 lukeruc
